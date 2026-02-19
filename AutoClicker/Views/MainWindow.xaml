@@ -1,0 +1,143 @@
+﻿<Window x:Class="AutoClicker.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:commands="clr-namespace:AutoClicker.Commands"
+        xmlns:enums="clr-namespace:AutoClicker.Enums"
+        ResizeMode="CanMinimize"
+        Height="320" Width="450">
+    <Window.Resources>
+        <ResourceDictionary Source="../Resources/MainWindowResources.xaml"/>
+        <!-- style for mesmerizing glowing buttons -->
+        <Style x:Key="GlowingButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#333"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderBrush" Value="#666"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#FF00FF"/>
+                                <Setter Property="Background" Value="#550055"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#880088"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- animation storyboard to rotate background gradient -->
+        <Storyboard x:Key="BackgroundAnimation" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="bgRotation"
+                             Storyboard.TargetProperty="Angle"
+                             From="0" To="360" Duration="0:0:30" />
+        </Storyboard>
+    </Window.Resources>
+
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Window.Loaded">
+            <BeginStoryboard Storyboard="{StaticResource BackgroundAnimation}"/>
+        </EventTrigger>
+    </Window.Triggers>
+    <Window.CommandBindings>
+        <CommandBinding Command="commands:MainWindowCommands.Start"
+                        Executed="StartCommand_Execute" CanExecute="StartCommand_CanExecute"/>
+        <CommandBinding Command="commands:MainWindowCommands.Stop"
+                        Executed="StopCommand_Execute" CanExecute="StopCommand_CanExecute"/>
+        <CommandBinding Command="commands:MainWindowCommands.Toggle"
+                        Executed="ToggleCommand_Execute" CanExecute="ToggleCommand_CanExecute"/>
+        <CommandBinding Command="commands:MainWindowCommands.SaveSettings"
+                        Executed="SaveSettingsCommand_Execute"/>
+        <CommandBinding Command="commands:MainWindowCommands.HotkeySettings"
+                        Executed="HotkeySettingsCommand_Execute"/>
+        <CommandBinding Command="commands:MainWindowCommands.Exit"
+                        Executed="ExitCommand_Execute"/>
+        <CommandBinding Command="commands:MainWindowCommands.About"
+                        Executed="AboutCommand_Execute"/>
+        <CommandBinding Command="commands:MainWindowCommands.CaptureMouseScreenCoordinates"
+                        Executed="CaptureMouseScreenCoordinatesCommand_Execute"/>
+    </Window.CommandBindings>
+
+    <Grid Name="mainWindowGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Name="menuDockPanel" Grid.Row="0">
+            <Menu DockPanel.Dock="Top">
+                <MenuItem Header="_Help">
+                    <MenuItem Header="_About" Click="AboutMenuItem_Click">
+                        <MenuItem.Icon>
+                            <Image Source="{StaticResource AboutIcon}"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Minimize to tray" Click="MinimizeMenuItem_Click"/>
+                </MenuItem>
+                <MenuItem Header="_Exit" Click="ExitMenuItem_Click"/>
+            </Menu>
+        </DockPanel>
+
+        <Grid Name="primaryGrid" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <!-- dazzling gradient animated background -->
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1" x:Name="bgBrush">
+                    <GradientStop Color="#FF00FF" Offset="0"/>
+                    <GradientStop Color="#00FFFF" Offset="1"/>
+                    <LinearGradientBrush.RelativeTransform>
+                        <RotateTransform x:Name="bgRotation" Angle="0"/>
+                    </LinearGradientBrush.RelativeTransform>
+                </LinearGradientBrush>
+            </Grid.Background>
+
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                <GroupBox Header="Left Clicker" Margin="0,0,0,10" Width="320">
+                    <StackPanel Orientation="Vertical" Margin="10">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="CPS:" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="White"/>
+                            <Slider Minimum="1" Maximum="100" Width="200"
+                                    Value="{Binding AutoClickerSettings.LeftClickCps, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                            <TextBlock Text="{Binding AutoClickerSettings.LeftClickCps}" VerticalAlignment="Center" Margin="5,0,0,0" Foreground="White"/>
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+                <GroupBox Header="Right Clicker" Width="320">
+                    <StackPanel Orientation="Vertical" Margin="10">
+                        <CheckBox Content="Enable Right Clicker" IsChecked="{Binding AutoClickerSettings.UseRightClicker}" Margin="0,0,0,5" Foreground="White"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="CPS:" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="White"/>
+                            <Slider Minimum="1" Maximum="100" Width="200"
+                                    Value="{Binding AutoClickerSettings.RightClickCps, Mode=TwoWay}"
+                                    IsEnabled="{Binding AutoClickerSettings.UseRightClicker}" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                            <TextBlock Text="{Binding AutoClickerSettings.RightClickCps}" VerticalAlignment="Center" Margin="5,0,0,0" Foreground="White"/>
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+                <UniformGrid Name="buttonsGrid" Margin="0,20,0,0" Rows="1" Columns="3">
+                    <Button Name="startButton" Content="Start (F6)" Command="commands:MainWindowCommands.Start" Margin="5" Style="{StaticResource GlowingButton}"/>
+                    <Button Name="stopButton" Content="Stop (F7)" Command="commands:MainWindowCommands.Stop" Margin="5" Style="{StaticResource GlowingButton}"/>
+                    <Button Name="toggleButton" Content="Toggle (F8)" Command="commands:MainWindowCommands.Toggle" Margin="5" Style="{StaticResource GlowingButton}"/>
+                </UniformGrid>
+                <UniformGrid Margin="0,10,0,0" Rows="1" Columns="3">
+                    <Button Name="saveSettingsButton" Content="Save Settings" Command="commands:MainWindowCommands.SaveSettings" Margin="5" Style="{StaticResource GlowingButton}"/>
+                    <Button Name="hotkeysButton" Content="Hotkeys" Command="commands:MainWindowCommands.HotkeySettings" Margin="5" Style="{StaticResource GlowingButton}"/>
+                    <CheckBox Name="topMostCheckBox" Content="Top most window" 
+                              Checked="TopMostCheckBox_CheckedChanged" Unchecked="TopMostCheckBox_CheckedChanged"
+                              VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5" Foreground="White"/>
+                </UniformGrid>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
